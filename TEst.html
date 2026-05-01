@@ -1,0 +1,256 @@
+<!DOCTYPE html><html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Zangbalun R/C Primary School - Management System</title><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"><style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    display: flex;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 240px;
+    background: #1e3a8a;
+    color: white;
+    height: 100vh;
+    padding: 20px;
+}
+
+.sidebar h2 {
+    text-align: center;
+}
+
+.sidebar a {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 12px;
+    margin: 8px 0;
+    color: white;
+    text-decoration: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.sidebar a:hover {
+    background: #3b82f6;
+}
+
+/* MAIN */
+.main {
+    flex: 1;
+    background: #f4f6f9;
+}
+
+/* TOPBAR */
+.topbar {
+    background: #1e3a8a;
+    color: white;
+    padding: 10px 20px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+/* CARDS */
+.cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 15px;
+    padding: 20px;
+}
+
+.card {
+    background: white;
+    padding: 20px;
+    border-radius: 10px;
+    text-align: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+/* TABLE */
+table {
+    width: 100%;
+    background: white;
+    border-collapse: collapse;
+    margin-top: 15px;
+}
+
+th, td {
+    padding: 10px;
+    border: 1px solid #ddd;
+    text-align: left;
+}
+
+button {
+    padding: 8px 10px;
+    background: #1e3a8a;
+    color: white;
+    border: none;
+    cursor: pointer;
+    border-radius: 5px;
+    margin-top: 5px;
+}
+
+button.delete {
+    background: #dc2626;
+}
+
+button.edit {
+    background: #f59e0b;
+}
+
+input {
+    padding: 8px;
+    margin: 5px;
+}
+
+.report {
+    background: white;
+    padding: 20px;
+    margin-top: 20px;
+    border-radius: 10px;
+}
+
+</style></head>
+<body><!-- SIDEBAR --><div class="sidebar">
+    <h2>ZANGBALUN R/C</h2><a onclick="show('dashboard')"><i class="fas fa-home"></i> Dashboard</a>
+<a onclick="show('students')"><i class="fas fa-user-graduate"></i> Students</a>
+<a onclick="show('report')"><i class="fas fa-file-alt"></i> Report Card</a>
+
+</div><!-- MAIN --><div class="main"><div class="topbar">
+    <div style="display:flex;align-items:center;">
+        <img src="logo.png" width="40">
+        <h3 style="margin-left:10px;">ZANGBALUN R/C PRIMARY SCHOOL</h3>
+    </div>
+    <b>Admin Panel</b>
+</div>
+
+<!-- DASHBOARD -->
+<div id="dashboard">
+    <div class="cards">
+        <div class="card"><i class="fas fa-users"></i><h2 id="totalStudents">0</h2>Students</div>
+        <div class="card"><i class="fas fa-book"></i><h2>8</h2>Classes</div>
+        <div class="card"><i class="fas fa-chalkboard-teacher"></i><h2>15</h2>Teachers</div>
+    </div>
+</div>
+
+<!-- STUDENTS -->
+<div id="students" style="display:none; padding:20px;">
+    <h2>Students Management</h2>
+
+    <input id="name" placeholder="Name">
+    <input id="cls" placeholder="Class">
+    <button onclick="addStudent()">Add Student</button>
+
+    <table>
+        <thead>
+            <tr>
+                <th>Name</th>
+                <th>Class</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody id="studentList"></tbody>
+    </table>
+</div>
+
+<!-- REPORT -->
+<div id="report" style="display:none; padding:20px;">
+    <h2>Report Card</h2>
+
+    <input id="rname" placeholder="Student Name">
+    <input id="math" placeholder="Math">
+    <input id="eng" placeholder="English">
+    <input id="sci" placeholder="Science">
+
+    <button onclick="generateReport()">Generate</button>
+    <button onclick="window.print()">Print</button>
+
+    <div class="report" id="reportCard"></div>
+</div>
+
+</div><script>
+
+function show(page){
+    document.getElementById("dashboard").style.display="none";
+    document.getElementById("students").style.display="none";
+    document.getElementById("report").style.display="none";
+
+    document.getElementById(page).style.display="block";
+}
+
+// STUDENTS
+function addStudent(){
+    let name = document.getElementById("name").value;
+    let cls = document.getElementById("cls").value;
+
+    let students = JSON.parse(localStorage.getItem("students")) || [];
+
+    students.push({name, cls});
+    localStorage.setItem("students", JSON.stringify(students));
+
+    loadStudents();
+}
+
+function deleteStudent(index){
+    let students = JSON.parse(localStorage.getItem("students")) || [];
+    students.splice(index,1);
+    localStorage.setItem("students", JSON.stringify(students));
+    loadStudents();
+}
+
+function loadStudents(){
+    let students = JSON.parse(localStorage.getItem("students")) || [];
+    let list = document.getElementById("studentList");
+    list.innerHTML = "";
+
+    document.getElementById("totalStudents").innerText = students.length;
+
+    students.forEach((s,i)=>{
+        list.innerHTML += `
+        <tr>
+            <td>${s.name}</td>
+            <td>${s.cls}</td>
+            <td>
+                <button class='delete' onclick='deleteStudent(${i})'>Delete</button>
+            </td>
+        </tr>`;
+    });
+}
+
+loadStudents();
+
+// REPORT
+function grade(score){
+    score = Number(score);
+    if(score >= 80) return "A";
+    if(score >= 70) return "B";
+    if(score >= 60) return "C";
+    if(score >= 50) return "D";
+    return "F";
+}
+
+function generateReport(){
+    let name = document.getElementById("rname").value;
+    let math = document.getElementById("math").value;
+    let eng = document.getElementById("eng").value;
+    let sci = document.getElementById("sci").value;
+
+    document.getElementById("reportCard").innerHTML = `
+        <h2 style='text-align:center;'>ZANGBALUN R/C PRIMARY SCHOOL</h2>
+        <h3>REPORT CARD</h3>
+        <p><b>Name:</b> ${name}</p>
+        <table>
+            <tr><th>Subject</th><th>Score</th><th>Grade</th></tr>
+            <tr><td>Math</td><td>${math}</td><td>${grade(math)}</td></tr>
+            <tr><td>English</td><td>${eng}</td><td>${grade(eng)}</td></tr>
+            <tr><td>Science</td><td>${sci}</td><td>${grade(sci)}</td></tr>
+        </table>
+    `;
+}
+
+</script></body>
+</html>
